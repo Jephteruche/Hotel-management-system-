@@ -1,11 +1,32 @@
-import { Users, BedDouble, CalendarCheck, DollarSign, TrendingUp, MoreVertical } from 'lucide-react';
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Users, BedDouble, CalendarCheck, DollarSign, TrendingUp, MoreVertical, Loader2 } from 'lucide-react';
 import './dashboard.css';
 
 export default function Dashboard() {
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/admin/stats')
+      .then(res => res.json())
+      .then(json => {
+        setData(json);
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error('Failed to load stats:', err);
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading || !data) return <div style={{display: 'flex', justifyContent: 'center', padding: '3rem'}}><Loader2 className="spinner" size={32} /></div>;
+
   const stats = [
     {
       title: 'Total Bookings',
-      value: '142',
+      value: data.totalBookings,
       trend: '+12.5%',
       isPositive: true,
       icon: <CalendarCheck size={24} />,
@@ -13,7 +34,7 @@ export default function Dashboard() {
     },
     {
       title: 'Active Guests',
-      value: '56',
+      value: data.activeGuests,
       trend: '+5.2%',
       isPositive: true,
       icon: <Users size={24} />,
@@ -21,7 +42,7 @@ export default function Dashboard() {
     },
     {
       title: 'Rooms Available',
-      value: '12 / 50',
+      value: `${data.availableRooms} / ${data.totalRooms}`,
       trend: '-2.4%',
       isPositive: false,
       icon: <BedDouble size={24} />,
@@ -29,7 +50,7 @@ export default function Dashboard() {
     },
     {
       title: 'Revenue (Today)',
-      value: '$4,250',
+      value: `$${data.todayRevenue}`,
       trend: '+18.2%',
       isPositive: true,
       icon: <DollarSign size={24} />,
@@ -37,19 +58,12 @@ export default function Dashboard() {
     }
   ];
 
-  const recentBookings = [
-    { id: 'BK-1042', guest: 'Michael Chen', room: '204', type: 'Deluxe', checkIn: 'Oct 24, 2026', checkOut: 'Oct 28, 2026', status: 'Checked In', amount: '$850' },
-    { id: 'BK-1043', guest: 'Sarah Johnson', room: '312', type: 'Suite', checkIn: 'Oct 25, 2026', checkOut: 'Oct 30, 2026', status: 'Confirmed', amount: '$1,200' },
-    { id: 'BK-1044', guest: 'David Smith', room: '105', type: 'Standard', checkIn: 'Oct 24, 2026', checkOut: 'Oct 26, 2026', status: 'Checked Out', amount: '$300' },
-    { id: 'BK-1045', guest: 'Emma Wilson', room: '408', type: 'Suite', checkIn: 'Oct 26, 2026', checkOut: 'Nov 02, 2026', status: 'Pending', amount: '$2,100' },
-  ];
-
   const getStatusBadge = (status) => {
     switch(status) {
-      case 'Checked In': return <span className="badge badge-success">Checked In</span>;
-      case 'Confirmed': return <span className="badge badge-primary">Confirmed</span>;
-      case 'Checked Out': return <span className="badge badge-muted">Checked Out</span>;
-      case 'Pending': return <span className="badge badge-warning">Pending</span>;
+      case 'CHECKED_IN': return <span className="badge badge-success">Checked In</span>;
+      case 'CONFIRMED': return <span className="badge badge-primary">Confirmed</span>;
+      case 'CHECKED_OUT': return <span className="badge badge-muted">Checked Out</span>;
+      case 'PENDING': return <span className="badge badge-warning">Pending</span>;
       default: return <span className="badge">{status}</span>;
     }
   };
@@ -106,7 +120,7 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody>
-                {recentBookings.map((booking) => (
+                {data.recentBookings.map((booking) => (
                   <tr key={booking.id}>
                     <td className="fw-600">{booking.id}</td>
                     <td>{booking.guest}</td>
@@ -122,6 +136,11 @@ export default function Dashboard() {
                     <td className="fw-600">{booking.amount}</td>
                   </tr>
                 ))}
+                {data.recentBookings.length === 0 && (
+                  <tr>
+                    <td colSpan="7" style={{textAlign: 'center'}}>No recent bookings found.</td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

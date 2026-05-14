@@ -32,13 +32,13 @@ export default function DashboardLayout({ children }) {
         <div>
           <h2>🏨 Luxe HMS</h2>
           <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', marginTop: '2rem' }}>
-            <Link href="/" className={`nav-link ${pathname === '/' ? 'active' : ''}`}>📊 Dashboard</Link>
-            <Link href="/rooms" className={`nav-link ${pathname === '/rooms' ? 'active' : ''}`}>🛏️ Rooms</Link>
-            <Link href="/bookings" className={`nav-link ${pathname === '/bookings' ? 'active' : ''}`}>📅 Bookings</Link>
-            <Link href="/guests" className={`nav-link ${pathname === '/guests' ? 'active' : ''}`}>👥 Guests</Link>
-            <Link href="/billing" className={`nav-link ${pathname === '/billing' ? 'active' : ''}`}>💳 Billing</Link>
-            <Link href="/housekeeping" className={`nav-link ${pathname === '/housekeeping' ? 'active' : ''}`}>🧹 Housekeeping</Link>
-            <Link href="/staff" className={`nav-link ${pathname === '/staff' ? 'active' : ''}`}>👔 Staff & Inventory</Link>
+            <Link href="/admin" className={`nav-link ${pathname === '/admin' ? 'active' : ''}`}>📊 Dashboard</Link>
+            <Link href="/admin/rooms" className={`nav-link ${pathname === '/admin/rooms' ? 'active' : ''}`}>🛏️ Rooms</Link>
+            <Link href="/admin/bookings" className={`nav-link ${pathname === '/admin/bookings' ? 'active' : ''}`}>📅 Bookings</Link>
+            <Link href="/admin/guests" className={`nav-link ${pathname === '/admin/guests' ? 'active' : ''}`}>👥 Guests</Link>
+            <Link href="/admin/billing" className={`nav-link ${pathname === '/admin/billing' ? 'active' : ''}`}>💳 Billing</Link>
+            <Link href="/admin/housekeeping" className={`nav-link ${pathname === '/admin/housekeeping' ? 'active' : ''}`}>🧹 Housekeeping</Link>
+            <Link href="/admin/staff" className={`nav-link ${pathname === '/admin/staff' ? 'active' : ''}`}>👔 Staff & Inventory</Link>
           </nav>
         </div>
         <div style={{ marginTop: 'auto', paddingBottom: '1rem' }}>
@@ -50,7 +50,7 @@ export default function DashboardLayout({ children }) {
       
       <div className="main-content">
         <header className="header">
-          <div style={{ fontWeight: '600', fontSize: '1.25rem' }}>{pathname === '/' ? 'Dashboard' : pathname.replace('/', '').charAt(0).toUpperCase() + pathname.slice(2)}</div>
+          <div style={{ fontWeight: '600', fontSize: '1.25rem' }}>{pathname === '/admin' ? 'Dashboard' : pathname.replace('/admin/', '').charAt(0).toUpperCase() + pathname.replace('/admin/', '').slice(1)}</div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
             <button 
               onClick={() => setIsDark(!isDark)}

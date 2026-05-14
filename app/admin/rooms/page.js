@@ -1,27 +1,33 @@
-import { Search, Filter, Plus, Edit2, Trash2 } from 'lucide-react';
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Search, Filter, Plus, Edit2, Trash2, Loader2 } from 'lucide-react';
 import './rooms.css';
 
 export default function RoomsPage() {
-  const rooms = [
-    { id: 1, number: '101', type: 'Single', status: 'Available', price: 120, capacity: 1 },
-    { id: 2, number: '102', type: 'Double', status: 'Occupied', price: 180, capacity: 2 },
-    { id: 3, number: '103', type: 'Double', status: 'Available', price: 180, capacity: 2 },
-    { id: 4, number: '104', type: 'Suite', status: 'Maintenance', price: 350, capacity: 4 },
-    { id: 5, number: '105', type: 'Single', status: 'Cleaning', price: 120, capacity: 1 },
-    { id: 6, number: '201', type: 'Suite', status: 'Available', price: 350, capacity: 4 },
-    { id: 7, number: '202', type: 'Double', status: 'Occupied', price: 180, capacity: 2 },
-    { id: 8, number: '203', type: 'Double', status: 'Available', price: 180, capacity: 2 },
-  ];
+  const [rooms, setRooms] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/admin/rooms')
+      .then(res => res.json())
+      .then(data => {
+        setRooms(data);
+        setLoading(false);
+      });
+  }, []);
 
   const getStatusClass = (status) => {
     switch (status) {
-      case 'Available': return 'status-available';
-      case 'Occupied': return 'status-occupied';
-      case 'Cleaning': return 'status-cleaning';
-      case 'Maintenance': return 'status-maintenance';
+      case 'AVAILABLE': return 'status-available';
+      case 'OCCUPIED': return 'status-occupied';
+      case 'CLEANING': return 'status-cleaning';
+      case 'MAINTENANCE': return 'status-maintenance';
       default: return '';
     }
   };
+
+  if (loading) return <div style={{display: 'flex', justifyContent: 'center', padding: '3rem'}}><Loader2 className="spinner" size={32} /></div>;
 
   return (
     <div className="rooms-container">
@@ -43,16 +49,16 @@ export default function RoomsPage() {
         <div className="filter-actions">
           <select className="filter-select">
             <option value="">All Types</option>
-            <option value="Single">Single</option>
-            <option value="Double">Double</option>
-            <option value="Suite">Suite</option>
+            <option value="CLASSIC">Classic</option>
+            <option value="DELUXE">Deluxe</option>
+            <option value="PREMIUM">Premium</option>
           </select>
           <select className="filter-select">
             <option value="">All Statuses</option>
-            <option value="Available">Available</option>
-            <option value="Occupied">Occupied</option>
-            <option value="Cleaning">Cleaning</option>
-            <option value="Maintenance">Maintenance</option>
+            <option value="AVAILABLE">Available</option>
+            <option value="OCCUPIED">Occupied</option>
+            <option value="CLEANING">Cleaning</option>
+            <option value="MAINTENANCE">Maintenance</option>
           </select>
           <button className="btn-icon btn-filter">
             <Filter size={18} /> Filters
@@ -67,7 +73,7 @@ export default function RoomsPage() {
               <span className="room-number">Room {room.number}</span>
               <div className={`status-indicator ${getStatusClass(room.status)}`}>
                 <span className="status-dot"></span>
-                {room.status}
+                {room.status.charAt(0) + room.status.slice(1).toLowerCase()}
               </div>
             </div>
             
